@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Jurnal CS → Fit to System</title>
+<title>Cek Pembelian CS - PT SA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -14,15 +14,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,syste
 header{border-top:6px solid var(--ink);padding-top:18px}
 h1{font:800 clamp(30px,5vw,48px)/1.05 Archivo;font-stretch:112%;margin:0 0 8px;text-wrap:balance}
 p.sub{color:var(--mut);margin:0 0 28px;max-width:68ch}
-#drop{border:2px dashed var(--line);padding:40px 20px;text-align:center;cursor:pointer;background:var(--card);transition:border-color .2s}
-#drop.on,#drop:hover{border-color:var(--red)}
-#drop b{display:block;font-size:20px;margin-bottom:4px}
-#drop span{color:var(--mut);font-size:14px}
+#drop,.dropz{border:2px dashed var(--line);padding:40px 20px;text-align:center;cursor:pointer;background:var(--card);transition:border-color .2s}
+#drop.on,#drop:hover,.dropz.on,.dropz:hover{border-color:var(--red)}
+#drop b,.dropz b{display:block;font-size:20px;margin-bottom:4px}
+#drop span,.dropz span{color:var(--mut);font-size:14px}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:20px 0}
 select,button{font:600 16px Archivo;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
 button.go{background:var(--red);border-color:var(--red);color:#fff}
 button:disabled{opacity:.4}
-button:focus-visible,select:focus-visible,#drop:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:focus-visible,select:focus-visible,#drop:focus-visible,.dropz:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border-top:2px solid var(--ink);margin-top:8px}
 .stat{padding:14px 12px 14px 0;border-bottom:1px solid var(--line)}
 .stat .n{font:800 32px/1 Archivo;font-stretch:112%;font-variant-numeric:tabular-nums}
@@ -37,6 +37,11 @@ th.new,td.new{background:light-dark(#fde8ec,#3a0d16)}
 .fl .nm{font-weight:600;flex:1 1 260px;overflow-wrap:anywhere}.fl .in{color:var(--mut);font-size:14px}
 .fl button{min-height:36px;padding:0 12px;font-size:14px}.fl.err .in{color:var(--red)}
 #flist{margin-top:20px}label{display:inline-flex;gap:8px;align-items:center}input[type=checkbox]{width:20px;height:20px;accent-color:var(--red)}
+nav.tabs{display:flex;flex-wrap:wrap;gap:0;margin:0 0 28px;border-bottom:2px solid var(--ink)}
+nav.tabs a{padding:12px 18px;font-weight:600;color:var(--mut);text-decoration:none;border:2px solid transparent;border-bottom:0;margin-bottom:-2px;min-height:44px}
+nav.tabs a.on{color:var(--ink);border-color:var(--ink);background:var(--bg)}
+nav.tabs a:focus-visible{outline:3px solid var(--red)}
+section[hidden]{display:none}
 .msg{color:var(--red);font-weight:600}
 .note{color:var(--mut);font-size:13px;margin-top:10px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -44,6 +49,9 @@ th.new,td.new{background:light-dark(#fde8ec,#3a0d16)}
 </head>
 <body>
 <div class="wrap">
+<nav class="tabs" aria-label="Pilih tool"><a href="#jurnal" id="t-jurnal">Jurnal CS → Fit</a><a href="#kedatangan" id="t-kedatangan">Gabung Laporan Kedatangan</a><a href="#rekon" id="t-rekon">Rekonsiliasi</a></nav>
+
+<section id="sec-jurnal">
 <header>
 <h1>Jurnal CS → Fit to System</h1>
 <p class="sub">Upload satu atau beberapa file tarikan "Account sheet" dari CS sekaligus, hasilnya digabung jadi satu file berisi 2 sheet: <b>original</b> (data CS apa adanya) dan <b>used</b> (data fit to system). Otomatis: tambah kolom <b>Nomor Akun</b> (6 digit kode GL dari judul akun), buang baris yang Book no-nya kosong (Begin, Total Movement, Balance, header), dan tambah kolom <b>Nomor BPB</b> = RIGHT(Document, 9).</p>
@@ -62,20 +70,80 @@ th.new,td.new{background:light-dark(#fde8ec,#3a0d16)}
 <div class="stats" id="stats"></div>
 <div class="scroll" id="prev"></div>
 <p class="note" id="pnote"></p>
+</section>
+
+<section id="sec-kedatangan" hidden>
+<header>
+<h1>Gabung Laporan Kedatangan &amp; Pembelian</h1>
+<p class="sub">Upload semua laporan kedatangan / pembelian / makloon tarikan CS (sparepart, benang, jarum, ATK, dll). Otomatis: kolom VAT yang namanya beda-beda disatukan, baris judul &amp; total dibuang, hanya ambil <b>bulan terbaru</b> di tiap file (sisa data lama seperti 2017 ikut terbuang), lalu tambah kolom <b>Kategori</b> (dari nama file) dan <b>Sumber File</b>. Hasil: sheet <b>ringkasan</b>, <b>gabungan</b>, dan (opsional) sheet original tiap file.</p>
+</header>
+
+<div id="k-drop" class="dropz" tabindex="0" role="button"><b>Klik atau drop semua file laporan di sini</b><span>Bisa .xlsx dan .xls sekaligus. File diproses di browser, tidak di-upload ke mana pun.</span></div>
+<input type="file" id="k-file" accept=".xlsx,.xls,.xlsm,.xlsb" multiple hidden>
+
+<div id="k-flist"></div>
+<div class="row" id="k-ctrl" hidden>
+  <label><input type="checkbox" id="k-orig" checked> Sertakan sheet original tiap file</label>
+  <button class="go" id="k-dl" disabled>Download gabungan (.xlsx)</button>
+  <button id="k-clr">Hapus semua</button>
+</div>
+<div id="k-msg" class="msg"></div>
+<div class="stats" id="k-stats"></div>
+<div class="scroll" id="k-sum"></div>
+<div class="scroll" id="k-prev"></div>
+<p class="note" id="k-pnote"></p>
+</section>
+
+<section id="sec-rekon" hidden>
+<header>
+<h1>Rekonsiliasi CS vs Laporan Pembelian</h1>
+<p class="sub">Memakai data dari dua tab sebelumnya. Baris CS di-<b>CEK</b> hanya kalau Document diawali <b>EL</b> (akun benang 115301 hanya ikut kalau dicentang). Dicocokkan per <b>No BPB</b>: Debit CS vs Price (DPP) laporan. Selisih = Laporan − CS; selisih di bawah Rp 1 dianggap CLEAR; kalau CS = DPP + PPN ditandai <b>SELISIH PPN</b>. Benang impor: kalau nilai valas laporan = valas di CS (Debit cur), beda kurs dianggap salah catat kurs dan yang diakui nilai CS (<b>KURS (PAKAI CS)</b>).</p>
+</header>
+<div class="stats" id="r-src"></div>
+<div class="row">
+  <label><input type="checkbox" id="r-benang"> Cek benang juga (akun 115301 &amp; laporan BENANG)</label>
+  <label for="r-filter">Tampilkan:</label>
+  <select id="r-filter"><option value="X">Semua yang perlu dicek</option><option value="ALL">Semua No BPB</option></select>
+  <button class="go" id="r-dl" disabled>Download rekonsiliasi (.xlsx)</button>
+</div>
+<div id="r-msg" class="msg"></div>
+<div class="stats" id="r-stats"></div>
+<div class="scroll" id="r-tab"></div>
+<p class="note" id="r-note"></p>
+</section>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <script>
 {
+// gaya file: Trebuchet MS 8, header bold hijau #92D050, angka format accounting
+window.gayaWs=function(ws,hdrRow){
+  if(!ws||!ws['!ref'])return ws;
+  const ACC='_-* #,##0.00_-;\\-* #,##0.00_-;_-* "-"??_-;_-@_-';
+  const rg=XLSX.utils.decode_range(ws['!ref']);
+  for(let r=rg.s.r;r<=rg.e.r;r++)for(let c=rg.s.c;c<=rg.e.c;c++){
+    const ad=XLSX.utils.encode_cell({r,c}),cell=ws[ad];if(!cell)continue;
+    const s={font:{name:'Trebuchet MS',sz:8}};
+    if(r===hdrRow){s.font.bold=true;s.fill={patternType:'solid',fgColor:{rgb:'92D050'}};s.alignment={vertical:'center',wrapText:true};}
+    if(cell.t==='n'&&cell.z&&/#,##0/.test(cell.z)){cell.z=ACC;s.numFmt=ACC;}
+    cell.s=s;
+  }
+  return ws;
+};
 const HEAD=['Nomor Akun','Book no','Date','Type','Document','Nomor BPB','Text','Account no','Name','Cost Center','Debit','Debit cur','cur','Credit','Credit cur','cur','Balance'];
 const NUMCOL=[10,11,13,14,16];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let files=[],rows=[];
+window.APP_J=()=>rows;
 
 function transformJurnal(aoa){
   const out=[];let akun=null;
   const isBook=v=>v!==null&&v!==undefined&&v!==''&&/^\d+$/.test(String(v).trim());
+  // tarikan CS kadang tergeser 1 kolom (mulai di kolom B): cari posisi header "Book no"
+  let off=0;for(const r of aoa){const i=(r||[]).findIndex(x=>typeof x==='string'&&x.trim().toLowerCase()==='book no');if(i>=0){off=i;break;}}
+  if(off)aoa=aoa.map(r=>(r||[]).slice(off));
   for(const r of aoa){
     const a=r[0];
     if(typeof a==='string'){const m=a.match(/^\s*(\d{6})\s+/);if(m){akun=m[1];continue;}}
@@ -180,8 +248,8 @@ function download(){
   });
   ws['!cols']=[12,10,11,6,14,11,18,11,32,11,16,10,5,16,10,5,18].map(w=>({wch:w}));
   const out=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(out,buildOriginal(),'original');
-  XLSX.utils.book_append_sheet(out,ws,'used');
+  XLSX.utils.book_append_sheet(out,gayaWs(buildOriginal(),-1),'original');
+  XLSX.utils.book_append_sheet(out,gayaWs(ws,3),'used');
   const ok=files.filter(f=>f.rows.length);
   const base=ok.length===1?ok[0].name.replace(/\.[^.]+$/,''):'JURNAL_CS_GABUNGAN_'+ok.length+'_FILE';
   XLSX.writeFile(out,base+'_FIT.xlsx');
@@ -198,6 +266,310 @@ $('flist').onclick=e=>{const b=e.target.closest('button[data-i]');if(b){files.sp
 $('sortAkun').onchange=render;
 $('clr').onclick=()=>{files=[];$('msg').textContent='';render();};
 $('dl').onclick=download;
+}
+</script>
+<script>
+{
+// ===== Gabung Laporan Kedatangan / Pembelian (CS) =====
+const KD_HEAD=['Kategori','Sumber File','Supp. deliv. note (No BPB)','Supp.deliv.note date','Address name','Ref.transact','Name','Quantity','Unit','Unit price','VAT Amount','Price','Kurs','Price Gross','Your order no'];
+const KD_NUM=[7,9,10,11,12,13];
+const KD_ABBR={SP:'SPAREPART',SV:'SERVICE',AB:'ALAT BANTU',BJ:'BENANG JAHIT'};
+const KD_STOP=new Set(['LAPORAN','LAP','KEDATANGAN','PEMBELIAN','REALISASI','SA','PT','SOLJER','ABADI','BR','PERIODE','PER','DAN','ALAT','TULIS','KANTOR',
+  'JAN','FEB','MAR','APR','MEI','MAY','JUN','JUL','AGU','AGT','AUG','SEP','OKT','OCT','NOV','DES','DEC',
+  'JANUARI','FEBRUARI','MARET','APRIL','JUNI','JULI','AGUSTUS','SEPTEMBER','OKTOBER','NOVEMBER','DESEMBER']);
+
+// kategori dari nama file: LAPORAN_KEDATANGAN_SP_MESIN__SA_NOV26.xlsx -> SPAREPART MESIN
+function kdKategori(fname){
+  let base=fname.replace(/\.[^.]+$/,'').toUpperCase();
+  base=base.replace(/^[0-9A-F]{8}-/,'');                       // prefix unik upload
+  base=base.replace(/(NOV|OKT|DES|SEP|AGU|AGT|JUL|JUN|MEI|APR|MAR|FEB|JAN|OCT|DEC|AUG|MAY)\d{2,4}\b/g,' ');
+  base=base.replace(/(NOVEMBER|OKTOBER|DESEMBER|SEPTEMBER|AGUSTUS|JULI|JUNI|MEI|APRIL|MARET|FEBRUARI|JANUARI)\d{2,4}\b/g,' ');
+  let w=base.split(/[^A-Z0-9]+/).filter(x=>x&&!KD_STOP.has(x)&&!/^\d+$/.test(x));
+  if(w.length===1&&w[0]==='ATK')return 'ATK';
+  w=w.map(x=>KD_ABBR[x]||x);
+  return w.join(' ')||'LAINNYA';
+}
+
+const kdDate=v=>{
+  if(typeof v==='number'&&typeof XLSX!=='undefined'){const d=XLSX.SSF.parse_date_code(v);if(d)return String(d.d).padStart(2,'0')+'.'+String(d.m).padStart(2,'0')+'.'+d.y;}
+  return v==null?'':String(v).trim();
+};
+const kdIsNum=v=>typeof v==='number'||(typeof v==='string'&&/^\d+(\.0+)?$/.test(v.trim()));
+
+// parse satu sheet (array of arrays). Hasil: {rows, buang, periode} atau null kalau bukan laporan kedatangan
+function kdParse(aoa,fname){
+  const h=aoa.findIndex(r=>r&&r[0]!=null&&String(r[0]).trim().toUpperCase()==='SUPP. DELIV. NOTE');
+  if(h<0)return null;
+  const hdr=aoa[h].map(x=>x==null?'':String(x).trim().toUpperCase());
+  const col=(...names)=>{for(const n of names){const i=hdr.indexOf(n);if(i>=0)return i;}return -1;};
+  const ix={vat:col('CURRENT VAT AMOUNT','VAT AMOUNT(CURR)','CURRET ATT AMOUNT','VAT AMOUNT','CURRENT VAT'),
+    price:col('PRICE'),kurs:col('KURS'),gross:col('PRICE GROSS'),po:col('YOUR ORDER NO')};
+  const kat=kdKategori(fname);
+  const cand=[];
+  for(const r0 of aoa.slice(h+1)){
+    const r=r0||[];
+    if(!kdIsNum(r[0])||r[1]==null||r[1]==='')continue;
+    const tgl=kdDate(r[1]);
+    if(!/^\d{2}\.\d{2}\.\d{4}$/.test(tgl))continue;
+    const g=i=>i>=0&&r[i]!==undefined?r[i]:null;
+    cand.push([kat,fname,String(Math.round(Number(r[0]))),tgl,g(2),g(3),g(4),g(5),g(6),g(7),g(ix.vat),g(ix.price),g(ix.kurs),g(ix.gross),g(ix.po)]);
+  }
+  // periode = bulan TERBARU di file; baris bulan lain (mis. sisa data 2017) dibuang
+  const ym=t=>t.slice(6)+t.slice(3,5);
+  let periode='';cand.forEach(r=>{if(!periode||ym(r[3])>ym('00.'+periode))periode=r[3].slice(3);});
+  const rows=cand.filter(r=>r[3].slice(3)===periode);
+  return {kat,rows,buang:cand.length-rows.length,periode};
+}
+const kdSortKey=r=>r[3].slice(6)+r[3].slice(3,5)+r[3].slice(0,2)+'|'+r[2];
+
+let kFiles=[],kRows=[];
+window.APP_K=()=>kRows;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const rp=v=>typeof v==='number'?v.toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2}):esc(v);
+
+function kRead(f){
+  return new Promise(res=>{
+    const rd=new FileReader();
+    rd.onload=e=>{
+      try{
+        const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});
+        for(const n of wb.SheetNames){
+          const aoa=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null,blankrows:true});
+          const r=kdParse(aoa,f.name);
+          if(r){res({name:f.name,size:f.size,sheet:n,ws:wb.Sheets[n],...r,err:r.rows.length?'':'header ditemukan tapi tidak ada baris data'});return;}
+        }
+        res({name:f.name,size:f.size,rows:[],err:'bukan format laporan kedatangan CS (kolom "Supp. deliv. note" tidak ditemukan)'});
+      }catch(err){res({name:f.name,size:f.size,rows:[],err:'gagal dibaca: '+err.message});}
+    };
+    rd.onerror=()=>res({name:f.name,size:f.size,rows:[],err:'gagal dibaca'});
+    rd.readAsArrayBuffer(f);
+  });
+}
+async function kAdd(list){
+  $('k-msg').textContent='Membaca '+list.length+' file...';
+  const skip=[];
+  for(const f of list){
+    if(kFiles.some(x=>x.name===f.name&&x.size===f.size)){skip.push(f.name);continue;}
+    kFiles.push(await kRead(f));
+  }
+  $('k-msg').textContent=skip.length?'Dilewati (sudah ada): '+skip.join(', '):'';
+  kRender();
+}
+function kSummary(){
+  const m={};
+  kRows.forEach(r=>{const k=r[0];(m[k]=m[k]||{n:0,bpb:new Set(),dpp:0,vat:0,gross:0,files:new Set()});const o=m[k];
+    o.n++;o.bpb.add(r[2]);o.dpp+=+r[11]||0;o.vat+=+r[10]||0;o.gross+=+r[13]||0;o.files.add(r[1]);});
+  return Object.keys(m).sort().map(k=>({k,...m[k]}));
+}
+function kRender(){
+  $('k-flist').innerHTML=kFiles.map((f,i)=>`<div class="fl ${f.err?'err':''}"><span class="nm">${esc(f.name)}</span><span class="in">${f.err?esc(f.err):`${esc(f.kat)} · ${f.rows.length} baris · periode ${esc(f.periode)}${f.buang?` · <b>${f.buang} baris bulan lain dibuang</b>`:''}`}</span><button data-i="${i}">Hapus</button></div>`).join('');
+  $('k-ctrl').hidden=!kFiles.length;
+  kRows=[];kFiles.forEach(f=>kRows.push(...f.rows));
+  kRows.sort((a,b)=>kdSortKey(a)<kdSortKey(b)?-1:kdSortKey(a)>kdSortKey(b)?1:0);
+  $('k-dl').disabled=!kRows.length;
+  const per=[...new Set(kFiles.filter(f=>f.rows.length).map(f=>f.periode))];
+  if(per.length>1)$('k-msg').textContent='Perhatian: periode antar file berbeda ('+per.join(', ')+'). Cek apakah ada file bulan lain.';
+  const sm=kSummary();
+  const tot=sm.reduce((t,o)=>({n:t.n+o.n,b:t.b+o.bpb.size,d:t.d+o.dpp,v:t.v+o.vat,g:t.g+o.gross}),{n:0,b:0,d:0,v:0,g:0});
+  $('k-stats').innerHTML=kRows.length?`<div class="stat"><div class="n">${kFiles.filter(f=>f.rows.length).length}</div><div class="l">file</div></div><div class="stat"><div class="n">${tot.n}</div><div class="l">baris</div></div><div class="stat"><div class="n">${tot.b}</div><div class="l">No BPB</div></div><div class="stat"><div class="n">${(tot.g/1e9).toLocaleString('id-ID',{maximumFractionDigits:2})} M</div><div class="l">Price Gross</div></div>`:'';
+  $('k-sum').innerHTML=kRows.length?`<table><thead><tr><th>Kategori</th><th>Baris</th><th>No BPB</th><th>Price (DPP)</th><th>VAT</th><th>Price Gross</th></tr></thead><tbody>${
+    sm.map(o=>`<tr><td>${esc(o.k)}</td><td class="num">${o.n}</td><td class="num">${o.bpb.size}</td><td class="num">${rp(o.dpp)}</td><td class="num">${rp(o.vat)}</td><td class="num">${rp(o.gross)}</td></tr>`).join('')}
+    <tr><th>TOTAL</th><th class="num">${tot.n}</th><th class="num">${tot.b}</th><th class="num">${rp(tot.d)}</th><th class="num">${rp(tot.v)}</th><th class="num">${rp(tot.g)}</th></tr></tbody></table>`:'';
+  const show=kRows.slice(0,30);
+  $('k-prev').innerHTML=kRows.length?`<table><thead><tr>${KD_HEAD.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${
+    show.map(r=>`<tr>${r.map((v,j)=>`<td class="${KD_NUM.includes(j)?'num':''}">${KD_NUM.includes(j)?rp(v):esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'';
+  $('k-pnote').textContent=kRows.length>30?`Preview 30 dari ${kRows.length} baris. Semua baris ada di file hasil.`:'';
+}
+function kDownload(){
+  const out=XLSX.utils.book_new();
+  // ringkasan (rumus SUMIFS ke sheet gabungan)
+  const sm=kSummary();
+  const sh=[['Kategori','Sumber File','Jumlah baris','Jumlah No BPB','Total Price (DPP)','Total VAT','Total Price Gross']];
+  sm.forEach(o=>sh.push([o.k,[...o.files].join('; '),o.n,o.bpb.size,o.dpp,o.vat,o.gross]));
+  const last=sm.length+1;
+  sh.push(['TOTAL','',0,0,0,0,0]);
+  const ws1=XLSX.utils.aoa_to_sheet(sh);
+  sm.forEach((o,i)=>{const R=i+2;
+    ws1['C'+R]={t:'n',v:o.n,f:`COUNTIFS(gabungan!$A:$A,A${R})`};
+    ws1['E'+R]={t:'n',v:o.dpp,f:`SUMIFS(gabungan!$L:$L,gabungan!$A:$A,A${R})`,z:'#,##0.00'};
+    ws1['F'+R]={t:'n',v:o.vat,f:`SUMIFS(gabungan!$K:$K,gabungan!$A:$A,A${R})`,z:'#,##0.00'};
+    ws1['G'+R]={t:'n',v:o.gross,f:`SUMIFS(gabungan!$N:$N,gabungan!$A:$A,A${R})`,z:'#,##0.00'};});
+  const T=last+1,sum=(c,v)=>({t:'n',v,f:`SUM(${c}2:${c}${last})`,z:'#,##0.00'});
+  ws1['C'+T]={t:'n',v:kRows.length,f:`SUM(C2:C${last})`};ws1['D'+T]={t:'n',v:sm.reduce((t,o)=>t+o.bpb.size,0),f:`SUM(D2:D${last})`};
+  ws1['E'+T]=sum('E',sm.reduce((t,o)=>t+o.dpp,0));ws1['F'+T]=sum('F',sm.reduce((t,o)=>t+o.vat,0));ws1['G'+T]=sum('G',sm.reduce((t,o)=>t+o.gross,0));
+  ws1['!cols']=[18,50,13,14,20,18,20].map(w=>({wch:w}));
+  XLSX.utils.book_append_sheet(out,gayaWs(ws1,0),'ringkasan');
+  // gabungan
+  const ws2=XLSX.utils.aoa_to_sheet([KD_HEAD,...kRows]);
+  kRows.forEach((r,i)=>{KD_NUM.forEach(c=>{const ad=XLSX.utils.encode_cell({r:i+1,c});if(ws2[ad]&&ws2[ad].t==='n')ws2[ad].z='#,##0.00';});
+    ws2[XLSX.utils.encode_cell({r:i+1,c:2})]={t:'s',v:r[2]};});
+  ws2['!cols']=[16,40,14,12,34,14,44,11,7,14,14,16,9,16,13].map(w=>({wch:w}));
+  ws2['!autofilter']={ref:`A1:O${kRows.length+1}`};
+  XLSX.utils.book_append_sheet(out,gayaWs(ws2,0),'gabungan');
+  // original per file
+  if($('k-orig').checked){
+    const used=new Set(['ringkasan','gabungan']);
+    kFiles.filter(f=>f.rows.length&&f.ws).forEach(f=>{
+      let base=('ori '+f.kat).replace(/[\\\/\?\*\[\]:]/g,' ').slice(0,31),nm=base,k=2;
+      while(used.has(nm.toLowerCase())){nm=base.slice(0,28)+' '+k++;}
+      used.add(nm.toLowerCase());XLSX.utils.book_append_sheet(out,gayaWs(f.ws,-1),nm);
+    });
+  }
+  const per=[...new Set(kFiles.filter(f=>f.rows.length).map(f=>f.periode.replace('.','-')))].join('_');
+  XLSX.writeFile(out,`GABUNGAN_KEDATANGAN_${per||'CS'}.xlsx`);
+}
+const kd=$('k-drop');
+kd.onclick=()=>$('k-file').click();
+kd.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('k-file').click();}};
+kd.ondragover=e=>{e.preventDefault();kd.classList.add('on');};
+kd.ondragleave=()=>kd.classList.remove('on');
+kd.ondrop=e=>{e.preventDefault();kd.classList.remove('on');if(e.dataTransfer.files.length)kAdd([...e.dataTransfer.files]);};
+$('k-file').onchange=e=>{if(e.target.files.length)kAdd([...e.target.files]);e.target.value='';};
+$('k-flist').onclick=e=>{const b=e.target.closest('button[data-i]');if(b){kFiles.splice(+b.dataset.i,1);$('k-msg').textContent='';kRender();}};
+$('k-clr').onclick=()=>{kFiles=[];$('k-msg').textContent='';kRender();};
+$('k-dl').onclick=kDownload;
+
+
+}
+</script>
+<script>
+{
+// ===== Rekonsiliasi CS vs Laporan Pembelian =====
+// jRows: hasil tab Jurnal  [akun,book,date,type,doc,bpb,text,accno,name,cc,debit,debcur,cur,credit,crcur,cur,balance]
+// kRows: hasil tab Kedatangan [kat,file,bpb,tgl,supp,ref,name,qty,unit,up,vat,price,kurs,gross,po]
+const RK_TOL=1;
+function rkStatusCS(r,cekBenang,cekKain){
+  const doc=String(r[4]??'').toUpperCase(),akun=String(r[0]);
+  if(!/^EL /.test(doc))return 'TIDAK DI CEK';            // hanya dokumen EL (item inflow / pembelian)
+  if(akun==='115301'&&!cekBenang)return 'TIDAK DI CEK';
+  return 'CEK';
+}
+const rkPiutang=r=>/^GS /i.test(String(r[4]??''))&&/PELUNASAN\s+PIUTANG/i.test(String(r[6]??''));
+function rekon(jRows,kRows,opt){
+  const cekBenang=!!opt.cekBenang;
+  const cekKain=true;
+  const lapRows=kRows.filter(r=>cekBenang||r[0]!=='BENANG');
+  const cs={},csCek=new Set(),lap={};
+  jRows.forEach(r=>{
+    const k=String(r[5]??'');if(!k)return;
+    const o=cs[k]=cs[k]||{debit:0,credit:0,valas:0,n:0,piutang:0,akun:new Set(),supp:'',tgl:''};
+    o.debit+=+r[10]||0;o.valas+=+r[11]||0;/* Debit cur (valas) untuk impor */o.credit+=+r[13]||0;o.n++;if(rkPiutang(r))o.piutang++;o.akun.add(String(r[0]));o.supp=o.supp||r[8]||'';o.tgl=o.tgl||r[2]||'';
+    if(rkStatusCS(r,cekBenang,cekKain)==='CEK')csCek.add(k);
+  });
+  lapRows.forEach(r=>{
+    const k=r[2];const o=lap[k]=lap[k]||{dpp:0,vat:0,gross:0,n:0,usd:0,kurs:null,kat:new Set(),supp:'',tgl:'',prices:[]};
+    // benang impor: Price dalam valas kalau Price x Kurs = Price Gross. Kalau Price sudah Rupiah (sudah disesuaikan), dipakai apa adanya
+    const pr=+r[11]||0,gr=+r[13]||0,kurs0=+r[12]||0;
+    const kurs=kurs0>0&&Math.abs(pr*kurs0-gr)<=Math.max(1,Math.abs(gr)*1e-4)?kurs0:0;
+    if(kurs>0){o.usd+=+r[11]||0;o.kurs=kurs;o.dpp+=(+r[11]||0)*kurs;}else o.dpp+=+r[11]||0;o.vat+=+r[10]||0;o.gross+=+r[13]||0;o.n++;o.kat.add(r[0]);o.supp=o.supp||r[4]||'';o.tgl=o.tgl||r[3]||'';o.prices.push((+r[11]||0)*(kurs>0?kurs:1));
+  });
+  const keys=[...new Set([...csCek,...Object.keys(lap)])].sort();
+  const out=keys.map(k=>{
+    const c=cs[k],l=lap[k];
+    const vCS=c?c.debit:0,vL=l?l.dpp:0,sel=vL-vCS;      // Selisih = Laporan - CS
+    let st,ket='';
+    if(!l&&c&&c.piutang===c.n){st='BUKAN PEMBELIAN';ket='Selisih pelunasan piutang (GS)';}
+    else if(!l&&c&&c.debit>0&&Math.abs(c.debit-c.credit)<RK_TOL){st='REKLAS (NET 0)';ket='Debit = kredit di CS (reklasifikasi, bukan pembelian baru)';}
+    else if(!l){st='TIDAK ADA DI LAPORAN';ket='Ada di CS, tidak ada di laporan pembelian';}
+    else if(!c){st='TIDAK ADA DI CS';ket='Ada di laporan pembelian, tidak ada di CS';}
+    else if(Math.abs(sel)<RK_TOL){st='CLEAR';}
+    else if(vCS>vL&&(Math.abs(-sel-l.vat)<RK_TOL||Math.abs(-sel-vL*0.11)<RK_TOL)){st='SELISIH PPN';ket='CS = DPP + PPN';}
+    else if(l.kurs&&l.usd){
+      // impor: purchasing catat kurs saat beli, AP (CS) saat bayar. Yang diakui CS.
+      const kursCS=vCS/l.usd;
+      const sama=c.valas?Math.abs(c.valas-l.usd)<0.01:Math.abs(l.usd*Math.round(kursCS)-vCS)<Math.max(RK_TOL,vCS*1e-6);
+      if(sama){st='KURS (PAKAI CS)';ket=`Salah catat kurs: laporan ${l.kurs.toLocaleString('id-ID')}, CS ${kursCS.toLocaleString('id-ID',{maximumFractionDigits:2})}. Nilai valas sama, diakui CS`;}
+      else{st='SELISIH NOMINAL';ket=`Impor: valas laporan ${l.usd.toLocaleString('id-ID',{maximumFractionDigits:2})} vs CS ${c.valas?c.valas.toLocaleString('id-ID',{maximumFractionDigits:2}):'-'} (sudah pakai kurs CS)`;}
+    }
+    else{
+      st='SELISIH NOMINAL';ket='Nominal berbeda';
+      if(l.n>1&&l.prices.some(p=>Math.abs(p-sel)<RK_TOL))ket=`Ada ${l.n} transaksi di laporan, selisih = 1 transaksi (kemungkinan dobel / belum diinput di CS)`;
+    }
+    if(!c&&!l)st='CLEAR';
+    if(st.startsWith('TIDAK')&&Math.abs(vCS)<RK_TOL&&Math.abs(vL)<RK_TOL){st='CLEAR';ket='Nilai 0';}
+    const lapAkui=st==='KURS (PAKAI CS)'?vCS:vL;
+    return {bpb:k,lapAsli:vL,tgl:(l&&l.tgl)||(c&&c.tgl)||'',kat:l?[...l.kat].join(', '):'',akun:c?[...c.akun].join(', '):'',
+      supp:(l&&l.supp)||(c&&c.supp)||'',kurs:l?l.kurs:null,lap:lapAkui,vat:l?l.vat:0,cs:vCS,sel:lapAkui-vCS,st,ket};
+  });
+  return {rows:out,cekKain,csStatus:jRows.map(r=>rkStatusCS(r,cekBenang,cekKain))};
+}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp=v=>typeof v==='number'?v.toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2}):esc(v);
+const ST=['SELISIH NOMINAL','TIDAK ADA DI CS','TIDAK ADA DI LAPORAN','SELISIH PPN','KURS (PAKAI CS)','REKLAS (NET 0)','BUKAN PEMBELIAN','CLEAR'];
+const OK=new Set(['CLEAR','SELISIH PPN','KURS (PAKAI CS)','REKLAS (NET 0)','BUKAN PEMBELIAN']);
+let R=null,benangSet=false;
+function rRun(){
+  const j=window.APP_J?window.APP_J():[],k=window.APP_K?window.APP_K():[];
+  if(!benangSet){$('r-benang').checked=k.some(r=>r[0]==='BENANG');}
+  $('r-src').innerHTML=`<div class="stat"><div class="n">${j.length}</div><div class="l">baris jurnal CS (tab 1) <a href="#jurnal">ubah</a></div></div><div class="stat"><div class="n">${k.length}</div><div class="l">baris laporan (tab 2) <a href="#kedatangan">ubah</a></div></div>`;
+  if(!j.length||!k.length){R=null;$('r-msg').textContent='Upload dulu jurnal CS di tab 1 dan laporan pembelian di tab 2.';$('r-stats').innerHTML=$('r-tab').innerHTML=$('r-note').textContent='';$('r-dl').disabled=true;return;}
+  $('r-msg').textContent='';
+  R=rekon(j,k,{cekBenang:$('r-benang').checked});
+  const c={};ST.forEach(s=>c[s]={n:0,v:0});R.rows.forEach(x=>{c[x.st].n++;c[x.st].v+=x.sel;});
+  $('r-stats').innerHTML=ST.map(s=>`<div class="stat"><div class="n" style="${OK.has(s)||!c[s].n?'':'color:var(--red)'}">${c[s].n}</div><div class="l">${s}</div></div>`).join('');
+  const show=$('r-filter').value==='ALL'?R.rows:R.rows.filter(x=>!OK.has(x.st));
+  const lim=show.slice(0,300);
+  $('r-tab').innerHTML=show.length?`<table><thead><tr><th>No BPB</th><th>Tanggal</th><th>Kategori</th><th>Akun</th><th>Supplier</th><th>Laporan (DPP Rp)</th><th>CS</th><th>Selisih</th><th>Status</th><th>Keterangan</th></tr></thead><tbody>${
+    lim.map(x=>`<tr><td>${esc(x.bpb)}</td><td>${esc(x.tgl)}</td><td>${esc(x.kat)}</td><td>${esc(x.akun)}</td><td>${esc(x.supp)}</td><td class="num">${rp(x.lap)}</td><td class="num">${rp(x.cs)}</td><td class="num">${rp(x.sel)}</td><td>${esc(x.st)}</td><td>${esc(x.ket)}</td></tr>`).join('')}</tbody></table>`:'<p style="padding:12px">Tidak ada selisih. Semua CLEAR.</p>';
+  $('r-note').textContent=show.length>300?`Tampil 300 dari ${show.length} baris. Semua ada di file hasil.`:'';
+  $('r-dl').disabled=false;
+}
+function rSheet(rows,withCek){
+  const H=['No Dokumen (BPB)','Tanggal','Kategori','Akun CS','Supplier','Laporan (DPP)','CS','Selisih','VAT Laporan','Status','Keterangan'].concat(withCek?['Check','Update']:[]);
+  const ws=XLSX.utils.aoa_to_sheet([H,...rows.map(x=>[x.bpb,x.tgl,x.kat,x.akun,x.supp,x.lap,x.cs,x.sel,x.vat,x.st,x.ket].concat(withCek?['','']:[]))]);
+  rows.forEach((x,i)=>{const r=i+2;
+    ws['F'+r].z=ws['G'+r].z=ws['I'+r].z='#,##0.00';
+    ws['H'+r]={t:'n',v:x.sel,f:`F${r}-G${r}`,z:'#,##0.00'};});
+  ws['!cols']=[14,11,18,14,32,16,16,16,14,22,48,10,12].map(w=>({wch:w}));
+  ws['!autofilter']={ref:`A1:${withCek?'M':'K'}${rows.length+1}`};
+  return ws;
+}
+function rDownload(){
+  if(!R)return;
+  const out=XLSX.utils.book_new();
+  const ex=R.rows.filter(x=>!OK.has(x.st));
+  // ringkasan
+  const sm=[['Status','Jumlah No BPB','Total Laporan (DPP)','Total CS','Total Selisih']];
+  ST.forEach(s=>{const rs=R.rows.filter(x=>x.st===s);sm.push([s,rs.length,rs.reduce((t,x)=>t+x.lap,0),rs.reduce((t,x)=>t+x.cs,0),rs.reduce((t,x)=>t+x.sel,0)]);});
+  sm.push(['TOTAL',R.rows.length,R.rows.reduce((t,x)=>t+x.lap,0),R.rows.reduce((t,x)=>t+x.cs,0),R.rows.reduce((t,x)=>t+x.sel,0)]);
+  sm.push([]);sm.push(['Dicek benang (115301)',$('r-benang').checked?'Ya':'Tidak']);
+  const w0=XLSX.utils.aoa_to_sheet(sm);
+  for(let r=2;r<=ST.length+2;r++)['C','D','E'].forEach(c=>{if(w0[c+r])w0[c+r].z='#,##0.00';});
+  w0['!cols']=[24,15,20,20,18].map(w=>({wch:w}));
+  XLSX.utils.book_append_sheet(out,gayaWs(w0,0),'RINGKASAN');
+  XLSX.utils.book_append_sheet(out,gayaWs(rSheet(ex,true),0),'SELISIH');
+  XLSX.utils.book_append_sheet(out,gayaWs(rSheet(R.rows,false),0),'REKON');
+  // CS dengan status
+  const j=window.APP_J();
+  const HJ=['Nomor Akun','Book no','Date','Type','Document','Nomor BPB','Text','Account no','Name','Cost Center','Debit','Debit cur','cur','Credit','Credit cur','cur','Balance','STATUS'];
+  const wj=XLSX.utils.aoa_to_sheet([HJ,...j.map((r,i)=>[...r,R.csStatus[i]])]);
+  j.forEach((r,i)=>{const rr=i+2;wj['A'+rr]={t:'s',v:String(r[0]??'')};[ 'K','N','Q'].forEach(c=>{if(wj[c+rr]&&wj[c+rr].t==='n')wj[c+rr].z='#,##0.00';});});
+  wj['!cols']=[11,10,11,6,14,11,18,11,30,10,16,8,5,16,8,5,18,13].map(w=>({wch:w}));
+  wj['!autofilter']={ref:`A1:R${j.length+1}`};
+  XLSX.utils.book_append_sheet(out,gayaWs(wj,0),'CS');
+  // pembelian
+  const k=window.APP_K();
+  const HK=['Kategori','Sumber File','Supp. deliv. note (No BPB)','Supp.deliv.note date','Address name','Ref.transact','Name','Quantity','Unit','Unit price','VAT Amount','Price','Kurs','Price Gross','Your order no'];
+  const wk=XLSX.utils.aoa_to_sheet([HK,...k]);
+  k.forEach((r,i)=>{[7,9,10,11,12,13].forEach(c=>{const ad=XLSX.utils.encode_cell({r:i+1,c});if(wk[ad]&&wk[ad].t==='n')wk[ad].z='#,##0.00';});});
+  wk['!cols']=[16,40,14,12,34,14,44,11,7,14,14,16,9,16,13].map(w=>({wch:w}));
+  wk['!autofilter']={ref:`A1:O${k.length+1}`};
+  XLSX.utils.book_append_sheet(out,gayaWs(wk,0),'PEMBELIAN');
+  const per=(k[0]&&k[0][3]?String(k[0][3]).slice(3).replace('.','-'):'CS');
+  XLSX.writeFile(out,`REKON_PEMBELIAN_${per}.xlsx`);
+}
+$('r-benang').onchange=()=>{benangSet=true;rRun();};
+$('r-filter').onchange=rRun;
+$('r-dl').onclick=rDownload;
+
+// tab
+const TABS=['jurnal','kedatangan','rekon'];
+function tab(){const h=location.hash.slice(1);const t=TABS.includes(h)?h:'jurnal';
+  TABS.forEach(x=>{$('sec-'+x).hidden=x!==t;$('t-'+x).classList.toggle('on',x===t);});
+  if(t==='rekon')rRun();}
+window.addEventListener('hashchange',tab);tab();
 }
 </script>
 </body>
