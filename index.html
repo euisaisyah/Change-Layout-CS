@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cek Pembelian CS - PT SA</title>
+<title>Cek Pembelian &amp; Inflow CS - PT SA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -41,7 +41,11 @@ nav.tabs{display:flex;flex-wrap:wrap;gap:0;margin:0 0 28px;border-bottom:2px sol
 nav.tabs a{padding:12px 18px;font-weight:600;color:var(--mut);text-decoration:none;border:2px solid transparent;border-bottom:0;margin-bottom:-2px;min-height:44px}
 nav.tabs a.on{color:var(--ink);border-color:var(--ink);background:var(--bg)}
 nav.tabs a:focus-visible{outline:3px solid var(--red)}
-section[hidden]{display:none}
+[hidden]{display:none!important}
+.stats:empty,.scroll:empty,#flist:empty,#k-flist:empty,#i-flist:empty{display:none}
+.ups{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.upl{font-weight:600;font-size:14px;margin-bottom:6px}.mute{color:var(--mut);font-weight:400}
+.dropz.sm{padding:22px 14px}.dropz.sm b{font-size:16px}.mini{font-size:13px;margin-top:6px}.mini div{display:flex;gap:8px;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)}.mini .er{color:var(--red)}.mini button{min-height:28px;padding:0 8px;font-size:12px;border-width:1px}
+select[data-gl]{min-height:32px;padding:0 6px;font-size:13px;border-width:1px}
 .msg{color:var(--red);font-weight:600}
 .note{color:var(--mut);font-size:13px;margin-top:10px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -49,7 +53,7 @@ section[hidden]{display:none}
 </head>
 <body>
 <div class="wrap">
-<nav class="tabs" aria-label="Pilih tool"><a href="#jurnal" id="t-jurnal">Jurnal CS → Fit</a><a href="#kedatangan" id="t-kedatangan">Gabung Laporan Kedatangan</a><a href="#rekon" id="t-rekon">Rekonsiliasi</a></nav>
+<nav class="tabs" aria-label="Pilih tool"><a href="#jurnal" id="t-jurnal">Jurnal CS → Fit</a><a href="#kedatangan" id="t-kedatangan">Gabung Laporan Kedatangan</a><a href="#rekon" id="t-rekon">Rekonsiliasi</a><a href="#inflow" id="t-inflow">Cek Inflow Gudang</a></nav>
 
 <section id="sec-jurnal">
 <header>
@@ -111,6 +115,35 @@ section[hidden]{display:none}
 <div class="scroll" id="r-tab"></div>
 <p class="note" id="r-note"></p>
 </section>
+
+<section id="sec-inflow" hidden>
+<header>
+<h1>Cek Inflow Gudang Sparepart &amp; ATK</h1>
+<p class="sub">Berdiri sendiri, tidak perlu lewat tab lain. Upload <b>jurnal CS</b> (tarikan Account sheet, semua akun) dan laporan <b>Inflow / outflow</b> gudang SPWH &amp; ATK, langsung jalan. Tiap baris inflow dicari BPB-nya lalu diambil <b>GL / jurnal awal</b> dari jurnal <b>EL</b> di CS, persis per BPB (bukan VLOOKUP baris pertama). Retur produksi ikut diexport dengan harga inflow (GL dari akun item di master, kotak 4). Laporan pembelian <b>opsional</b>: kalau ikut diupload, BPB ketemu lewat nama barang &amp; qty sehingga hampir semua baris otomatis; tanpa laporan, BPB dicari lewat Pu.order (= nomor BE di jurnal) atau tanggal + supplier + nilai. File hasil berisi sheet <b>Export Inflow</b> (format Input Barang web Gudang Sparepart, harga satuan dari nominal CS) dan <b>Export Outflow</b> (format Output Barang, JU Pengeluaran kosong). Tombol <b>File import</b> mengunduh masing-masing sebagai file satu sheet supaya bisa langsung di-import.</p>
+</header>
+<div class="ups">
+  <div><div class="upl">1 · Jurnal CS <b>(wajib)</b></div><div id="ij-drop" class="dropz sm" tabindex="0" role="button"><b>Drop file jurnal CS</b><span>Account sheet .xlsx / .xls</span></div><div id="ij-list" class="mini"></div></div>
+  <div><div class="upl">2 · Inflow gudang <b>(wajib)</b></div><div id="i-drop" class="dropz sm" tabindex="0" role="button"><b>Drop file Inflow / Outflow SPT &amp; ATK</b><span>Mis. file MUTASI SPAREPART (semua sheet dibaca)</span></div><div id="i-list" class="mini"></div></div>
+  <div><div class="upl">3 · Laporan pembelian <span class="mute">(opsional)</span></div><div id="il-drop" class="dropz sm" tabindex="0" role="button"><b>Drop laporan kedatangan / pembelian</b><span>Bikin pencocokan lebih akurat</span></div><div id="il-list" class="mini"></div></div>
+  <div><div class="upl">4 · Master saldo awal web gudang <span class="mute">(opsional)</span></div><div id="im-drop" class="dropz sm" tabindex="0" role="button"><b>Drop export master / saldo awal</b><span>Isi Kode Item &amp; cek barang outflow</span></div><div id="im-list" class="mini"></div></div>
+</div>
+<input type="file" id="ij-file" accept=".xlsx,.xls,.xlsm,.xlsb" multiple hidden>
+<input type="file" id="i-file" accept=".xlsx,.xls,.xlsm,.xlsb" multiple hidden>
+<input type="file" id="il-file" accept=".xlsx,.xls,.xlsm,.xlsb" multiple hidden>
+<input type="file" id="im-file" accept=".xlsx,.xls,.xlsm,.xlsb" multiple hidden>
+<div class="row" id="i-ctrl" hidden>
+  <label for="i-filter">Tampilkan:</label>
+  <select id="i-filter"><option value="X">Baris inflow yang perlu dicek</option><option value="C">Tidak masuk export inflow</option><option value="B">BPB yang nilainya selisih</option><option value="ALL">Semua baris inflow</option></select>
+  <button class="go" id="i-dl" disabled>Download cek inflow (.xlsx)</button>
+  <button id="i-dlin" disabled>File import Input Barang</button>
+  <button id="i-dlout" disabled>File import Output Barang</button>
+  <button id="i-clr">Hapus semua</button>
+</div>
+<div id="i-msg" class="msg"></div>
+<div class="stats" id="i-stats"></div>
+<div class="scroll" id="i-tab"></div>
+<p class="note" id="i-note"></p>
+</section>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -137,10 +170,16 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let files=[],rows=[];
 window.APP_J=()=>rows;
+window.transformJurnal=a=>transformJurnal(a);
 
 function transformJurnal(aoa){
   const out=[];let akun=null;
   const isBook=v=>v!==null&&v!==undefined&&v!==''&&/^\d+$/.test(String(v).trim());
+  // format sudah fit (sheet "used" / JU CS): header Nomor Akun | Book no | ... langsung dipakai
+  {const hi=aoa.findIndex(r=>r&&String(r[0]??'').trim().toLowerCase()==='nomor akun'&&String(r[1]??'').trim().toLowerCase()==='book no');
+   if(hi>=0){const o=[];for(const r of aoa.slice(hi+1)){if(!r||r[1]==null||!/^\d+$/.test(String(r[1]).trim()))continue;
+     const x=[];for(let i=0;i<17;i++)x.push(r[i]===undefined?null:r[i]);x[0]=x[0]==null?null:String(x[0]).trim();x[5]=String(x[4]??'').slice(-9);o.push(x);}
+     return o;}}
   // tarikan CS kadang tergeser 1 kolom (mulai di kolom B): cari posisi header "Book no"
   let off=0;for(const r of aoa){const i=(r||[]).findIndex(x=>typeof x==='string'&&x.trim().toLowerCase()==='book no');if(i>=0){off=i;break;}}
   if(off)aoa=aoa.map(r=>(r||[]).slice(off));
@@ -320,10 +359,22 @@ function kdParse(aoa,fname){
   const rows=cand.filter(r=>r[3].slice(3)===periode);
   return {kat,rows,buang:cand.length-rows.length,periode};
 }
+// format hasil gabungan (sheet gabungan / DATA PEMBELIAN): Kategori | Sumber File | Supp. deliv. note (No BPB) | ...
+function kdParseGab(aoa,fname){
+  const hi=aoa.findIndex(r=>r&&String(r[0]??'').trim().toUpperCase()==='KATEGORI'&&/^SUPP\. DELIV\. NOTE/i.test(String(r[2]??'').trim()));
+  if(hi<0)return null;
+  const rows=[];
+  for(const r0 of aoa.slice(hi+1)){const r=r0||[];if(r[2]==null||!/^\d+(\.0+)?$/.test(String(r[2]).trim()))continue;
+    const x=[];for(let i=0;i<15;i++)x.push(r[i]===undefined?null:r[i]);
+    x[0]=String(x[0]??'').trim().toUpperCase()||'LAINNYA';x[1]=x[1]||fname;x[2]=String(Math.round(Number(r[2])));x[3]=kdDate(x[3]);rows.push(x);}
+  const per=rows.length?rows[0][3].slice(3):'';
+  return {kat:'GABUNGAN',rows,buang:0,periode:per};
+}
 const kdSortKey=r=>r[3].slice(6)+r[3].slice(3,5)+r[3].slice(0,2)+'|'+r[2];
 
 let kFiles=[],kRows=[];
 window.APP_K=()=>kRows;
+window.kdParse=(a,f)=>kdParse(a,f)||kdParseGab(a,f);window.kdSortKey=r=>kdSortKey(r);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const rp=v=>typeof v==='number'?v.toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2}):esc(v);
@@ -336,7 +387,7 @@ function kRead(f){
         const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});
         for(const n of wb.SheetNames){
           const aoa=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null,blankrows:true});
-          const r=kdParse(aoa,f.name);
+          const r=kdParse(aoa,f.name)||kdParseGab(aoa,f.name);
           if(r){res({name:f.name,size:f.size,sheet:n,ws:wb.Sheets[n],...r,err:r.rows.length?'':'header ditemukan tapi tidak ada baris data'});return;}
         }
         res({name:f.name,size:f.size,rows:[],err:'bukan format laporan kedatangan CS (kolom "Supp. deliv. note" tidak ditemukan)'});
@@ -564,11 +615,369 @@ $('r-benang').onchange=()=>{benangSet=true;rRun();};
 $('r-filter').onchange=rRun;
 $('r-dl').onclick=rDownload;
 
+window.rRun=rRun;
+}
+</script>
+<script>
+{
+// ===== Cek Inflow Gudang (Sparepart / ATK) vs Laporan Pembelian vs Jurnal CS =====
+// Alur: inflow gudang -> laporan pembelian (tgl+supplier+nama/qty/total) -> No BPB -> jurnal EL di CS -> GL (jurnal awal)
+const IF_TOL=1;
+const ifNorm=s=>String(s??'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const ifDate=v=>{
+  if(typeof v==='number'&&typeof XLSX!=='undefined'){const d=XLSX.SSF.parse_date_code(v);if(d)return String(d.d).padStart(2,'0')+'.'+String(d.m).padStart(2,'0')+'.'+d.y;}
+  return v==null?'':String(v).trim();
+};
+const ifDay=t=>{const m=/^(\d{2})\.(\d{2})\.(\d{4})$/.exec(t);return m?Date.UTC(+m[3],+m[2]-1,+m[1])/864e5:NaN;};
+
+// parse laporan "Inflow / outflow" CS. Hasil: baris inflow (qty > 0)
+function ifParse(aoa,fname,mode){
+  mode=mode||'in';
+  let h=-1,ix=null,storage='';
+  const out=[];
+  for(let i=0;i<aoa.length;i++){
+    const r=aoa[i]||[];
+    const a=String(r[0]??'').trim();
+    const ms=a.match(/^Storage no:\s*(\S+)/i);if(ms){storage=ms[1];continue;}
+    if(h<0||!ix){
+      const H=r.map(x=>String(x??'').trim().toLowerCase());
+      if(H.includes('item name')&&H.includes('total price')){
+        const c=n=>H.indexOf(n);
+        ix={tgl:c('date'),sto:c('storage no'),loc:c('location no'),item:c('item no'),nama:c('item name'),addr:c('address no'),supp:c('address name'),qty:c('quantity'),unit:c('unit2'),price:c('price'),total:c('total price'),text:c('text'),cc:c('cost center')};
+        h=i;continue;
+      }
+      continue;
+    }
+    const g=k=>ix[k]>=0?r[ix[k]]:null;
+    const tgl=ifDate(g('tgl'));
+    if(!/^\d{2}\.\d{2}\.\d{4}$/.test(tgl))continue;
+    const qty=+g('qty')||0;if(mode==='in'?!(qty>0):!(qty<0))continue;   // in: qty plus, out: qty minus
+    const sto=String(g('sto')??storage??'').trim()||storage;
+    out.push({file:fname,gd:/ATK/i.test(sto)?'ATK':'SPT',sto,tgl,loc:g('loc'),item:g('item')==null?'':String(g('item')),nama:String(g('nama')??'').trim(),
+      supp:String(g('supp')??'').trim(),qty:Math.abs(qty),price:+g('price')||0,total:Math.abs(+g('total')||0),text:String(g('text')??'').trim(),cc:String(g('cc')??'').trim()});
+  }
+  return ix?out:null;
+}
+
+const IF_KAT={'115303':'Jarum','115304':'Sparepart','115305':'ATK','115306':'Bahan Pembantu','115313':'Bahan Pembantu','536101':'Jarum'};
+function ifFlags(akun,gd){
+  const f=[];const a=String(akun);
+  if(gd==='ATK'&&/^1153/.test(a)&&a!=='115305')f.push('gudang ATK tapi akun '+a);
+  if(gd==='SPT'&&a==='115305')f.push('gudang sparepart tapi akun ATK');
+  if(/^12/.test(a))f.push('aset (di luar modul gudang)');
+  if(/^1151|^1152|^115301$/.test(a))f.push('akun bahan baku/kain');
+  return f;
+}
+
+// inf: hasil ifParse (gabungan), kRows: tab 2, jRows: tab 1, over: {idx: gl} pilihan manual
+function cekInflow(inf,kRows,jRows,over){
+  over=over||{};
+  // CS: baris EL per BPB
+  const cs={};
+  jRows.forEach(r=>{if(!/^EL /i.test(String(r[4]??'')))return;const k=String(r[5]);(cs[k]=cs[k]||[]).push({akun:String(r[0]),d:(+r[10]||0)-(+r[13]||0),supp:r[8],tgl:r[2]});});
+  // laporan per tanggal+supplier
+  const L={},bySupp={};
+  kRows.forEach((r,i)=>{const o={i,r,used:false,k:r[3]+'|'+ifNorm(r[4])};(L[o.k]=L[o.k]||[]).push(o);(bySupp[ifNorm(r[4])]=bySupp[ifNorm(r[4])]||[]).push(o);});
+  const eq=(a,b)=>Math.abs(a-b)<IF_TOL;
+  const tests=[
+    (o,x)=>ifNorm(o.r[6])===ifNorm(x.nama)&&eq(+o.r[7],x.qty)&&eq(+o.r[11],x.total),
+    (o,x)=>eq(+o.r[7],x.qty)&&eq(+o.r[11],x.total),
+    (o,x)=>ifNorm(o.r[6])===ifNorm(x.nama)&&eq(+o.r[7],x.qty),
+    (o,x)=>eq(+o.r[11],x.total),
+  ];
+  const rows=inf.map((x,idx)=>({...x,idx}));
+  // inflow non-pembelian (retur produksi, pindah lokasi, transfer, deliv note) tidak dicek ke jurnal pembelian
+  const NONBELI=/RETUR\s*PRODUKSI|PINDAH\s*LOKASI|^TRANSFER|DELIV(ERY)?\s*NOTE/i;   // delivery note = barang masuk antar PT (mis. dari PT SS)
+  rows.forEach(x=>{if(NONBELI.test(x.text))x.non=true;});
+  // pass 0: Pu.order di teks inflow = nomor BE di teks jurnal EL CS ("~Item inflow BE ...") -> BPB pasti
+  const beMap={};   // satu nomor BE / Pu.order bisa terpecah ke beberapa BPB
+  jRows.forEach(r=>{if(!/^EL /i.test(String(r[4]??'')))return;const m=/BE\s*(\d{6,})/i.exec(String(r[6]??''));if(m){(beMap[m[1]]=beMap[m[1]]||new Set()).add(String(r[5]));}});
+  const lapByB={};Object.values(L).flat().forEach(o=>{(lapByB[o.r[2]]=lapByB[o.r[2]]||[]).push(o);});
+  const poGrp={};
+  rows.forEach(x=>{if(x.non)return;const m=/Pu\.?\s*order\s*:?\s*(\d{6,})/i.exec(x.text);if(m&&beMap[m[1]]){x.po=m[1];x.poB=[...beMap[m[1]]];(poGrp[x.po]=poGrp[x.po]||[]).push(x);}});
+  Object.values(poGrp).forEach(its=>{
+    const lap=its[0].poB.flatMap(b=>lapByB[b]||[]);
+    if(!lap.length)return;
+    const dB=Math.min(...lap.map(o=>ifDay(o.r[3])));
+    its.sort((a,c)=>Math.abs(ifDay(a.tgl)-dB)-Math.abs(ifDay(c.tgl)-dB));   // tanggal paling dekat dengan BPB didahulukan
+    for(const t of tests)its.forEach(x=>{if(x.hit)return;const o=lap.find(o=>!o.used&&t(o,x));if(o){o.used=true;x.hit=o;}});
+    // dobel = barang sama persis (nama + qty) dengan baris laporan yang sudah dipakai inflow lain
+    its.forEach(x=>{if(x.hit)return;const o=lap.find(o=>o.used&&ifNorm(o.r[6])===ifNorm(x.nama)&&eq(+o.r[7],x.qty));if(o){x.dobel=true;x.dobelDgn=o.r[2];}});
+  });
+  // pass 1: tanggal + supplier sama, berurutan dari aturan paling ketat
+  for(const t of tests)rows.forEach(x=>{if(x.hit||x.non||x.dobel)return;const c=(L[x.tgl+'|'+ifNorm(x.supp)]||[]).find(o=>!o.used&&t(o,x));if(c){c.used=true;x.hit=c;}});
+  // pass 2: supplier sama, tanggal beda maks 7 hari
+  for(const t of tests.slice(0,2))rows.forEach(x=>{if(x.hit||x.non||x.dobel)return;const d=ifDay(x.tgl);const c=(bySupp[ifNorm(x.supp)]||[]).find(o=>!o.used&&Math.abs(ifDay(o.r[3])-d)<=7&&t(o,x));if(c){c.used=true;x.hit=c;x.tglBeda=c.r[3];}});
+  // pass 3 (tanpa laporan / sisa): langsung ke jurnal EL CS per tanggal + supplier, dicocokkan lewat nilai
+  const usedB=new Set(rows.filter(x=>x.hit).map(x=>x.hit.r[2]));
+  const csDS={};
+  jRows.forEach(r=>{if(!/^EL /i.test(String(r[4]??'')))return;const b=String(r[5]);if(usedB.has(b))return;const k=r[2]+'|'+ifNorm(r[8]);(csDS[k]=csDS[k]||[]);if(!csDS[k].some(z=>z.bpb===b))csDS[k].push({bpb:b,d:0});csDS[k].find(z=>z.bpb===b).d+=(+r[10]||0)-(+r[13]||0);});
+  const subset=(its,target)=>{const n=its.length;if(n>18)return null;
+    for(const t of [target,target/1.11])for(let m=1;m<(1<<n);m++){let s=0;for(let i=0;i<n;i++)if(m>>i&1)s+=its[i].total;if(Math.abs(s-t)<1.5){const o=[];for(let i=0;i<n;i++)if(m>>i&1)o.push(i);return o;}}return null;};
+  rows.forEach(x=>{if(!x.hit&&!x.dobel&&x.poB&&x.poB.length===1)x.bpbNilai=x.poB[0];});
+  const grp={};rows.filter(x=>!x.hit&&!x.non&&!x.dobel&&!x.bpbNilai).forEach(x=>{const k=x.tgl+'|'+ifNorm(x.supp);(grp[k]=grp[k]||[]).push(x);});
+  Object.entries(grp).forEach(([k,its])=>{
+    const c=csDS[k];if(!c||!c.length)return;
+    if(c.length===1){its.forEach(x=>{x.bpbNilai=c[0].bpb;});return;}
+    let rest=its.slice();
+    c.slice().sort((a,b)=>a.d-b.d).forEach(z=>{if(!rest.length)return;const s=subset(rest,z.d);if(!s)return;s.forEach(i=>{rest[i].bpbNilai=z.bpb;});rest=rest.filter((x,i)=>!s.includes(i));});
+    rest.forEach(x=>{x.kandidat=c.map(z=>z.bpb);});
+  });
+  rows.forEach(x=>{
+    if(x.non){x.via='';x.bpb='';x.lapKat='';x.lapTgl='';x.pilihan=[];x.flags=[];x.gl='';x.kat=x.gd==='ATK'?'ATK':'Sparepart';
+      x.st=/RETUR\s*PRODUKSI/i.test(x.text)?'RETUR PRODUKSI':/DELIV(ERY)?\s*NOTE/i.test(x.text)?'DELIVERY NOTE':'BUKAN PEMBELIAN';x.ket=x.text;
+      if(x.st==='DELIVERY NOTE'){x.dn=(x.text.match(/\d{6,}/)||[''])[0];x.price=0;x.ket='Delivery note '+x.dn+' dari '+x.supp+', nominal 0';}return;}
+    if(x.dobel){x.via='Pu.order';x.bpb=x.dobelDgn;x.lapKat='';x.lapTgl='';x.pilihan=[];x.flags=[];x.gl='';x.st='INFLOW DOBEL?';
+      x.ket='Barang & qty sama dengan baris inflow lain untuk Pu.order '+x.po+' (BPB '+x.dobelDgn+'); kemungkinan input dobel';x.kat=x.gd==='ATK'?'ATK':'Sparepart';return;}
+    x.via=x.hit?(x.po?'Pu.order + laporan':'laporan'):(x.poB&&x.bpbNilai?'Pu.order':(x.bpbNilai?'nilai CS':''));
+    x.bpb=x.hit?x.hit.r[2]:(x.bpbNilai||'');x.lapKat=x.hit?x.hit.r[0]:'';x.lapTgl=x.hit?x.hit.r[3]:'';
+    const c=x.bpb?cs[x.bpb]:null;
+    x.pilihan=c?[...new Set(c.map(z=>z.akun))]:[];
+    x.flags=[];
+    if(!x.bpb&&x.kandidat){
+      const ak=[...new Set(x.kandidat.flatMap(b=>(cs[b]||[]).map(z=>z.akun)))];
+      x.pilihan=ak;
+      if(ak.length===1){x.gl=ak[0];x.st='OK';x.ket='Supplier punya '+x.kandidat.length+' BPB di hari ini ('+x.kandidat.join(', ')+'), semua akun '+ak[0];}
+      else{x.gl='';x.st='PILIH AKUN';x.ket='Supplier punya '+x.kandidat.length+' BPB di hari ini ('+x.kandidat.join(', ')+'), nilai tidak bisa dipisah. Pilih akun';}
+    }
+    else if(!x.bpb){x.st=kRows.length?'TIDAK ADA DI LAPORAN & CS':'TIDAK ADA DI CS';x.ket=kRows.length?'Inflow tidak ketemu di laporan pembelian maupun jurnal EL CS (cek tanggal / supplier / nilai)':'Tidak ada jurnal EL di CS untuk tanggal + supplier ini';x.gl='';}
+    else if(!c){x.st='BPB TIDAK ADA DI CS';x.ket='BPB '+x.bpb+' belum dijurnal di CS (EL)';x.gl='';}
+    else if(x.pilihan.length===1){x.gl=x.pilihan[0];x.st='OK';x.ket='';}
+    else{
+      // BPB terpecah ke beberapa GL: coba cocokkan nilai baris
+      const z=c.find(z=>eq(z.d,x.total)||eq(z.d,x.total*1.11));
+      if(z){x.gl=z.akun;x.st='OK';x.ket='BPB terpecah ke '+x.pilihan.join('/')+'; akun dipilih dari nilai yang sama';}
+      else{x.gl='';x.st='PILIH AKUN';x.ket='BPB terpecah ke '+x.pilihan.join(' / ')+', pilih akun untuk item ini';}
+    }
+    if(over[x.idx]){x.gl=over[x.idx];x.manual=true;if(x.st==='PILIH AKUN')x.st='OK';x.ket=(x.ket?x.ket+' · ':'')+'akun dipilih manual';}
+    if(x.gl){x.flags=ifFlags(x.gl,x.gd);if(x.flags.length&&x.st==='OK')x.st='CEK AKUN';}
+    if(x.tglBeda)x.ket=(x.ket?x.ket+' · ':'')+'tanggal laporan '+x.tglBeda;
+    x.kat=IF_KAT[x.gl]||(x.gd==='ATK'?'ATK':'Sparepart');
+  });
+  // petunjuk dobel untuk baris yang tidak ketemu: barang & qty sama dengan inflow lain (supplier sama, <= 14 hari) yang sudah punya BPB
+  rows.forEach(x=>{if(!/^TIDAK ADA/.test(x.st))return;const d=ifDay(x.tgl);
+    const o=rows.find(y=>y!==x&&y.bpb&&!y.non&&ifNorm(y.supp)===ifNorm(x.supp)&&eq(y.qty,x.qty)&&Math.abs(ifDay(y.tgl)-d)<=14&&(ifNorm(y.nama)===ifNorm(x.nama)||eq(y.total,x.total)));
+    if(o)x.ket='Kemungkinan input dobel / input sebelum BPB: barang & qty sama dengan inflow '+o.tgl+' (BPB '+o.bpb+', '+o.nama+')';});
+  // siap import ke web Gudang Sparepart (Input Barang) atau masuk catatan
+  rows.forEach(x=>{
+    let why='';
+    if(x.st==='RETUR PRODUKSI'||x.st==='DELIVERY NOTE')why='';
+    else if(x.st==='BUKAN PEMBELIAN')why='Bukan pembelian ('+x.text+'), masuk mutasi saja';
+    else if(x.st==='INFLOW DOBEL?')why='Kemungkinan input dobel, tidak diimport';
+    else if(/^TIDAK ADA/.test(x.st)||x.st==='BPB TIDAK ADA DI CS')why='Tidak ada di CS / laporan pembelian';
+    else if(/^MAKLOON|MAKLON/i.test(x.nama)||x.gl==='537101'||/^5331/.test(x.gl)&&/MAKLOON/i.test(x.nama))why='Hasil makloon (kain), bukan sparepart / ATK';
+    else if(!x.gl)why='Akun belum dipilih (PILIH AKUN)';
+    else if(!x.bpb&&!x.manual)why='BPB tidak pasti (supplier punya beberapa BPB hari itu), akun hanya ditebak';
+    else if(/^12/.test(x.gl))why='Akun aset '+x.gl+' (di luar modul gudang)';
+    else if(/^1151|^1152|^115301$|^115103$/.test(x.gl))why='Akun '+x.gl+' bukan akun persediaan sparepart/ATK, cek jurnal';
+    x.imp=!why;x.why=why;
+  });
+  // per BPB: total inflow vs debit CS
+  const B={};
+  rows.filter(x=>x.bpb).forEach(x=>{const o=B[x.bpb]=B[x.bpb]||{bpb:x.bpb,tgl:x.lapTgl||x.tgl,supp:x.supp,gd:new Set(),inflow:0,n:0};o.inflow+=x.total;o.n++;o.gd.add(x.gd);});
+  const bpb=Object.values(B).map(o=>{
+    const c=cs[o.bpb]||[];const vCS=c.reduce((t,z)=>t+z.d,0);const sel=o.inflow-vCS;
+    const lapAll=kRows.filter(r=>r[2]===o.bpb);const nLap=lapAll.length;
+    let st,ket='';
+    if(!c.length){st='BPB TIDAK ADA DI CS';}
+    else if(eq(sel,0)){st='CLEAR';}
+    else if(vCS>o.inflow&&eq(vCS,o.inflow*1.11)){st='SELISIH PPN';ket='CS = inflow + PPN 11%';}
+    else{st='SELISIH NOMINAL';ket=o.n<nLap?`Inflow ${o.n} dari ${nLap} baris laporan (sebagian belum di-inflow / beda gudang)`:'Nilai berbeda';}
+    return {...o,gd:[...o.gd].join('/'),akun:[...new Set(c.map(z=>z.akun))].join('/'),cs:vCS,sel,st,ket,nLap};
+  }).sort((a,b)=>a.bpb<b.bpb?-1:1);
+  // harga satuan dari nominal CS (bukan price inflow): total per BPB = debit CS
+  const lapTot={};kRows.forEach(r=>{lapTot[r[2]]=(lapTot[r[2]]||0)+(+r[11]||0)*((+r[12]||0)>0&&Math.abs((+r[11]||0)*(+r[12])-(+r[13]||0))<=Math.max(1,Math.abs(+r[13]||0)*1e-4)?+r[12]:1);});
+  const bpbMap={};bpb.forEach(o=>bpbMap[o.bpb]=o);
+  rows.forEach(x=>{
+    x.priceCS=x.st==='DELIVERY NOTE'?0:x.price;x.priceSrc='inflow';   // retur produksi tetap harga inflow (tidak ada di CS); delivery note nominal 0
+    const o=x.bpb?bpbMap[x.bpb]:null;if(!o||!o.cs||x.non||x.dobel)return;
+    if(x.hit&&lapTot[x.bpb]){const r=x.hit.r;const kurs=(+r[12]||0)>0&&Math.abs((+r[11]||0)*(+r[12])-(+r[13]||0))<=Math.max(1,Math.abs(+r[13]||0)*1e-4)?+r[12]:1;
+      const lineVal=(+r[11]||0)*kurs;x.priceCS=(+r[7]?lineVal/(+r[7]):x.price)*(o.cs/lapTot[x.bpb]);x.priceSrc='CS';}
+    else if(o.inflow){const f=o.cs/o.inflow;if(f>0.5&&f<1.5){x.priceCS=x.price*f;x.priceSrc='CS';}}
+    x.priceCS=Math.round(x.priceCS*1e6)/1e6;
+  });
+  // laporan tanpa inflow: hanya kategori yang memang punya inflow di periode ini
+  const katAda=new Set(rows.filter(x=>x.hit).map(x=>x.lapKat));
+  const noInf=[];Object.values(L).flat().forEach(o=>{if(!o.used&&katAda.has(o.r[0]))noInf.push(o.r);});
+  noInf.sort((a,b)=>a[2]<b[2]?-1:1);
+  return {rows,bpb,noInf};
+}
+// rekap outflow untuk web Gudang Sparepart (Output Barang). JU Pengeluaran dikosongkan
+const OF_SKIP=/PINDAH\s*LOKASI|^TRANSFER|RETUR/i;
+// GL & kategori baris retur produksi: dari akun item di master; fallback (nama -> akun) dari sumber lain
+function isiRetur(rows,master,fallback){
+  const nm=s=>String(s??'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  const M={};(master||[]).forEach(m=>{const k=nm(m.nama);if(m.akun&&!M[k])M[k]=m;});
+  const KAT={'115303':'Jarum','115304':'Sparepart','115305':'ATK','115306':'Bahan Pembantu','115313':'Bahan Pembantu','536101':'Jarum'};
+  rows.forEach(x=>{if(x.st!=='RETUR PRODUKSI'&&x.st!=='DELIVERY NOTE')return;const m=M[nm(x.nama)]||(master||[]).find(q=>{const k=nm(q.nama);return q.akun&&k.length>=15&&nm(x.nama).startsWith(k);});const fb=fallback&&fallback[nm(x.nama)];
+    const def=x.gd==='ATK'?'115305':'115304';
+    x.gl=m?m.akun:(fb||def);x.kat=(m&&m.kat)||KAT[x.gl]||x.kat;
+    x.ket=(x.st==='DELIVERY NOTE'?'Delivery note dari '+x.supp+', nominal 0':'Retur produksi, harga dari inflow')+'; GL '+(m?'dari akun item di master':fb?'dari JU AWAL inflow sebelumnya':'default '+def+' (barang belum ada di master, cek)');});
+}
+// master web gudang (export Master / Saldo awal): Kode Item | Nama Barang | ... dipakai untuk isi Kode Item & cek outflow
+function msParse(aoa){
+  const hi=aoa.findIndex(r=>r&&String(r[0]??'').trim().toLowerCase()==='kode item'&&String(r[1]??'').trim().toLowerCase()==='nama barang');
+  if(hi<0)return null;
+  const H=aoa[hi].map(x=>String(x??'').trim().toLowerCase());const ci=n=>H.indexOf(n);
+  const iK=ci('kategori'),iA=ci('akun aktif'),iJ=ci('jurnal awal');
+  const out=[];for(const r of aoa.slice(hi+1)){if(!r||!r[1])continue;
+    const akun=String((iA>=0&&r[iA])||(iJ>=0&&r[iJ])||'').trim().replace(/\.0+$/,'');
+    out.push({kode:String(r[0]??'').trim(),nama:String(r[1]).trim(),kat:iK>=0?String(r[iK]??'').trim():'',akun:/^\d{6}$/.test(akun)?akun:''});}
+  return out;
+}
+function rekapOutflow(outRows,inRows,master){
+  // barang yang inflow-nya periode ini tidak masuk export (aset, makloon, akun kain, tidak ada di CS, dobel) -> outflow-nya juga tidak diexport
+  const nm=s=>String(s??'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  const mset=master&&master.length?new Set(master.map(m=>nm(m.nama))):null;
+  const inMaster=k=>mset.has(k)||master.some(m=>{const mk=nm(m.nama);return mk.length>=15&&k.startsWith(mk);});
+  const st={};(inRows||[]).forEach(x=>{if(x.st==='BUKAN PEMBELIAN')return;const k=nm(x.nama);const o=st[k]=st[k]||{exp:0,why:new Set()};if(x.imp)o.exp++;else o.why.add(x.why.replace(/\s*\(.*$/,''));});
+  return outRows.map(x=>{
+    if(OF_SKIP.test(x.text))return {...x,skip:'Bukan pemakaian ('+x.text+')'};
+    const o=st[nm(x.nama)];
+    if(o&&!o.exp&&o.why.size)return {...x,skip:'Inflow barang ini tidak masuk Export Inflow: '+[...o.why].join(' / ')};
+    if(mset&&!inMaster(nm(x.nama))&&!(o&&o.exp))return {...x,skip:'Tidak ada di master saldo awal web gudang dan tidak ada inflow pembelian periode ini'};
+    return {...x,skip:''};
+  });
+}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp=v=>typeof v==='number'?v.toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2}):esc(v);
+const qf=v=>typeof v==='number'?v.toLocaleString('id-ID',{maximumFractionDigits:4}):esc(v);
+const IST=['INFLOW DOBEL?','TIDAK ADA DI LAPORAN & CS','TIDAK ADA DI CS','BPB TIDAK ADA DI CS','PILIH AKUN','CEK AKUN','OK','RETUR PRODUKSI','DELIVERY NOTE','BUKAN PEMBELIAN'];
+const BST=['SELISIH NOMINAL','BPB TIDAK ADA DI CS','SELISIH PPN','CLEAR'];
+let iFiles=[],jFiles=[],lFiles=[],mFiles=[],IR=null,over={};
+function readWB(f){return new Promise((res,rej)=>{const rd=new FileReader();rd.onload=e=>{try{res(XLSX.read(new Uint8Array(e.target.result),{type:'array'}))}catch(er){rej(er)}};rd.onerror=()=>rej(new Error('gagal dibaca'));rd.readAsArrayBuffer(f);});}
+const AOA=ws=>XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null,blankrows:true});
+async function rdInflow(f){try{const wb=await readWB(f);const rows=[],out=[];for(const n of wb.SheetNames){const a=AOA(wb.Sheets[n]);const r=ifParse(a,f.name+' #'+n,'in');if(r&&r.length)rows.push(...r);const o=ifParse(a,f.name+' #'+n,'out');if(o&&o.length)out.push(...o);}
+  const s={};rows.forEach(r=>s['inflow '+r.gd]=(s['inflow '+r.gd]||0)+1);out.forEach(r=>s['outflow '+r.gd]=(s['outflow '+r.gd]||0)+1);return {name:f.name,size:f.size,rows,out,info:Object.entries(s).map(([g,n])=>n+' '+g).join(' · '),err:rows.length||out.length?'':'bukan laporan Inflow / outflow CS'};}catch(e){return {name:f.name,size:f.size,rows:[],out:[],err:'gagal dibaca'};}}
+async function rdJurnal(f){try{const wb=await readWB(f);let best=[];for(const n of wb.SheetNames){const r=window.transformJurnal(AOA(wb.Sheets[n]));if(r.length>best.length)best=r;}
+  return {name:f.name,size:f.size,rows:best,info:best.length+' baris, '+best.filter(r=>/^EL /i.test(String(r[4]??''))).length+' EL',err:best.length?'':'bukan format Account sheet CS'};}catch(e){return {name:f.name,size:f.size,rows:[],err:'gagal dibaca'};}}
+async function rdMaster(f){try{const wb=await readWB(f);for(const n of wb.SheetNames){const r=msParse(AOA(wb.Sheets[n]));if(r)return {name:f.name,size:f.size,rows:r,info:r.length+' item master',err:r.length?'':'master kosong'};}
+  return {name:f.name,size:f.size,rows:[],err:'bukan file export master web gudang (kolom Kode Item / Nama Barang)'};}catch(e){return {name:f.name,size:f.size,rows:[],err:'gagal dibaca'};}}
+async function rdLap(f){try{const wb=await readWB(f);let best=null;for(const n of wb.SheetNames){const r=window.kdParse(AOA(wb.Sheets[n]),f.name);if(r&&(!best||r.rows.length>best.rows.length))best={...r,sheet:n};}
+  if(best)return {name:f.name,size:f.size,rows:best.rows,info:best.kat+' · sheet '+best.sheet+' · '+best.rows.length+' baris',err:best.rows.length?'':'tidak ada baris data'};
+  return {name:f.name,size:f.size,rows:[],err:'bukan format laporan kedatangan CS'};}catch(e){return {name:f.name,size:f.size,rows:[],err:'gagal dibaca'};}}
+async function addTo(arr,list,fn){$('i-msg').textContent='Membaca '+list.length+' file...';const skip=[];
+  for(const f of list){if(arr.some(x=>x.name===f.name&&x.size===f.size)){skip.push(f.name);continue;}arr.push(await fn(f));}
+  $('i-msg').textContent=skip.length?'Dilewati (sudah ada): '+skip.join(', '):'';over={};iRun();}
+const miniList=(arr,id)=>{$(id).innerHTML=arr.map((f,i)=>`<div><span class="${f.err?'er':''}">${esc(f.name)}<br><span class="mute">${esc(f.err||f.info)}</span></span><button data-i="${i}" aria-label="Hapus">✕</button></div>`).join('');};
+function iRun(){
+  miniList(jFiles,'ij-list');miniList(iFiles,'i-list');miniList(lFiles,'il-list');miniList(mFiles,'im-list');
+  // jurnal & laporan: pakai upload di tab ini; kalau kosong, pakai data tab 1 / tab 2 (kalau ada)
+  let j=[];jFiles.forEach(f=>j.push(...f.rows));let jSrc='tab ini';
+  if(!j.length&&window.APP_J&&window.APP_J().length){j=window.APP_J();jSrc='tab 1';}
+  let k=[];lFiles.forEach(f=>k.push(...f.rows));let kSrc=k.length?'tab ini':'';
+  if(!k.length&&window.APP_K&&window.APP_K().length){k=window.APP_K();kSrc='tab 2';}
+  if(!jFiles.length&&jSrc==='tab 1')$('ij-list').innerHTML=`<div><span class="mute">Memakai ${j.length} baris jurnal dari tab 1</span></div>`;
+  if(!lFiles.length&&kSrc==='tab 2')$('il-list').innerHTML=`<div><span class="mute">Memakai ${k.length} baris laporan dari tab 2</span></div>`;
+  const inf=[];iFiles.forEach(f=>inf.push(...f.rows));
+  const outR=[];iFiles.forEach(f=>outR.push(...(f.out||[])));
+  $('i-ctrl').hidden=!(iFiles.length||jFiles.length||lFiles.length||mFiles.length);
+  if(!inf.length||!j.length){IR=null;$('i-stats').innerHTML=$('i-tab').innerHTML='';$('i-note').textContent='';$('i-dl').disabled=$('i-dlin').disabled=$('i-dlout').disabled=true;
+    if(iFiles.length||jFiles.length)$('i-msg').textContent=!j.length?'Upload jurnal CS dulu (kotak 1).':'Upload file inflow gudang (kotak 2).';return;}
+  IR=cekInflow(inf,k,j,over);IR.src={j:jSrc,k:kSrc||'tidak dipakai'};const ms=[];mFiles.forEach(f=>ms.push(...f.rows));IR.master=ms;isiRetur(IR.rows,ms,null);IR.out=rekapOutflow(outR,IR.rows,ms);
+  const c={};IST.forEach(s=>c[s]=0);IR.rows.forEach(x=>c[x.st]=(c[x.st]||0)+1);
+  const b={};BST.forEach(s=>b[s]=0);IR.bpb.forEach(x=>b[x.st]++);
+  const red=(s,n,ok)=>`<div class="stat"><div class="n" style="${ok||!n?'':'color:var(--red)'}">${n}</div><div class="l">${s}</div></div>`;
+  $('i-stats').innerHTML=`<div class="stat"><div class="n">${IR.rows.length}</div><div class="l">baris inflow</div></div><div class="stat"><div class="n" style="color:#2f7d32">${IR.rows.filter(x=>x.imp).length}</div><div class="l">baris export inflow</div></div><div class="stat"><div class="n">${IR.rows.filter(x=>!x.imp).length}</div><div class="l">tidak masuk export inflow</div></div><div class="stat"><div class="n">${IR.out.filter(x=>!x.skip).length}</div><div class="l">baris export outflow</div></div>`+IST.filter(s=>c[s]||s==='OK'||s==='PILIH AKUN'||s==='CEK AKUN').map(s=>red(s==='OK'?'baris OK':s==='BUKAN PEMBELIAN'?'pindah lokasi / transfer (tidak diexport)':s==='RETUR PRODUKSI'?'retur produksi (diexport, harga inflow)':s==='DELIVERY NOTE'?'delivery note antar PT (diexport, nominal 0)':s,c[s],s==='OK'||s==='BUKAN PEMBELIAN'||s==='RETUR PRODUKSI'||s==='DELIVERY NOTE')).join('')+
+    `<div class="stat"><div class="n">${IR.bpb.length}</div><div class="l">No BPB</div></div>`+BST.filter(s=>b[s]||s!=='BPB TIDAK ADA DI CS').map(s=>red('BPB '+s,b[s],s==='CLEAR'||s==='SELISIH PPN')).join('')+
+    (IR.noInf.length?red('baris laporan belum di-inflow',IR.noInf.length,false):'');
+  if(!kSrc)$('i-msg').textContent='Tanpa laporan pembelian: BPB dicari lewat tanggal + supplier + nilai. Upload laporan (kotak 3) kalau masih banyak PILIH AKUN.';else $('i-msg').textContent='';
+  const f=$('i-filter').value;
+  if(f==='B'){
+    const show=IR.bpb.filter(x=>x.st!=='CLEAR'&&x.st!=='SELISIH PPN');
+    $('i-tab').innerHTML=show.length?`<table><thead><tr><th>No BPB</th><th>Tanggal</th><th>Supplier</th><th>Gudang</th><th>Akun CS</th><th>Inflow</th><th>CS</th><th>Selisih</th><th>Status</th><th>Keterangan</th></tr></thead><tbody>${
+      show.map(x=>`<tr><td>${esc(x.bpb)}</td><td>${esc(x.tgl)}</td><td>${esc(x.supp)}</td><td>${esc(x.gd)}</td><td>${esc(x.akun)}</td><td class="num">${rp(x.inflow)}</td><td class="num">${rp(x.cs)}</td><td class="num">${rp(x.sel)}</td><td>${esc(x.st)}</td><td>${esc(x.ket)}</td></tr>`).join('')}</tbody></table>`:'<p style="padding:12px">Tidak ada BPB yang selisih (selain PPN).</p>';
+    $('i-note').textContent='';
+  }else{
+    const show=f==='ALL'?IR.rows:f==='C'?IR.rows.filter(x=>!x.imp):IR.rows.filter(x=>x.st!=='OK'&&x.st!=='BUKAN PEMBELIAN'&&x.st!=='RETUR PRODUKSI'&&x.st!=='DELIVERY NOTE');
+    const lim=show.slice(0,400);
+    const glCell=x=>x.st==='RETUR PRODUKSI'||x.st==='DELIVERY NOTE'?esc(x.gl):x.st==='BUKAN PEMBELIAN'||x.st==='INFLOW DOBEL?'?'':x.pilihan.length>1||x.manual||x.st!=='OK'?`<select data-gl="${x.idx}" aria-label="Pilih akun"><option value="">${x.gl?'':'– pilih –'}</option>${[...new Set([...x.pilihan,x.gl].filter(Boolean))].map(a=>`<option ${a===x.gl?'selected':''}>${esc(a)}</option>`).join('')}</select>`:esc(x.gl);
+    $('i-tab').innerHTML=show.length?`<table><thead><tr><th>Status</th><th>Gudang</th><th>Tanggal</th><th>Supplier</th><th>Item no</th><th>Nama barang</th><th>Qty</th><th>Total</th><th>No BPB</th><th>Via</th><th>GL (jurnal awal)</th><th>Catatan</th></tr></thead><tbody>${
+      lim.map(x=>`<tr><td>${esc(x.st)}</td><td>${esc(x.gd)}</td><td>${esc(x.tgl)}</td><td>${esc(x.supp)}</td><td>${esc(x.item)}</td><td>${esc(x.nama)}</td><td class="num">${qf(x.qty)}</td><td class="num">${rp(x.total)}</td><td>${esc(x.bpb)}</td><td>${esc(x.via)}</td><td>${glCell(x)}</td><td>${esc([x.why,x.flags.join('; '),x.ket].filter(Boolean).join(' · '))}</td></tr>`).join('')}</tbody></table>`:'<p style="padding:12px">Semua baris inflow OK.</p>';
+    $('i-note').textContent=show.length>400?`Tampil 400 dari ${show.length} baris. Semua ada di file hasil.`:'';
+  }
+  $('i-dl').disabled=$('i-dlin').disabled=$('i-dlout').disabled=false;
+}
+function iSheet(H,rows,hdr){const ws=XLSX.utils.aoa_to_sheet([H,...rows]);return ws;}
+function fmtCols(ws,cols,n){for(let r=2;r<=n+1;r++)cols.forEach(c=>{const x=ws[c+r];if(x&&x.t==='n')x.z='#,##0.00';});}
+const ymd=t=>{const m=/^(\d{2})\.(\d{2})\.(\d{4})$/.exec(t||'');return m?m[3]+'-'+m[2]+'-'+m[1]:String(t||'');};
+// sheet Export Inflow: format template Input Barang web Gudang Sparepart. Price = harga satuan dari nominal CS
+const kodeOf=nama=>{if(!IR.master||!IR.master.length)return '';if(!IR._km){IR._km={};const c={};IR.master.forEach(m=>{const k=String(m.nama).toUpperCase().replace(/[^A-Z0-9]/g,'');c[k]=(c[k]||0)+1;IR._km[k]=m.kode;});Object.keys(c).forEach(k=>{if(c[k]>1)IR._km[k]='';});}const k=String(nama).toUpperCase().replace(/[^A-Z0-9]/g,'');if(IR._km[k])return IR._km[k];const c=IR.master.filter(m=>{const mk=String(m.nama).toUpperCase().replace(/[^A-Z0-9]/g,'');return mk.length>=15&&k.startsWith(mk);});return c.length===1?c[0].kode:'';};
+function shExpIn(){
+  const imp=IR.rows.filter(x=>x.imp);
+  const H=['Tanggal','No Bukti','Supplier','Kode Item','Nama Barang','Qty','Price','Kategori','GL Pembelian'];
+  const r=imp.map(x=>[ymd(x.tgl),String(x.bpb||x.dn||''),x.supp,kodeOf(x.nama),x.nama,x.qty,x.priceCS,x.kat,String(x.gl)]);
+  const w=XLSX.utils.aoa_to_sheet([H,...r]);
+  r.forEach((v,i)=>{w['B'+(i+2)]={t:'s',v:v[1]};w['I'+(i+2)]={t:'s',v:v[8]};});
+  w['!cols']=[11,12,30,11,40,8,13,11,13].map(x=>({wch:x}));return gayaWs(w,0);
+}
+// sheet Export Outflow: format template Output Barang. JU Pengeluaran dikosongkan
+function shExpOut(){
+  const o=IR.out.filter(x=>!x.skip);
+  const H=['Tanggal','No Bukti','Kepada','Kode Item','Nama Barang','Qty','JU Pengeluaran','Keterangan'];
+  const r=o.map(x=>[ymd(x.tgl),'',x.text,kodeOf(x.nama),x.nama,x.qty,'',x.cc]);
+  const w=XLSX.utils.aoa_to_sheet([H,...r]);w['!cols']=[11,12,26,11,40,8,15,16].map(x=>({wch:x}));return gayaWs(w,0);
+}
+function iDownload(){
+  if(!IR)return;
+  const out=XLSX.utils.book_new();
+  // ringkasan
+  const c={};IR.rows.forEach(x=>c[x.st]=(c[x.st]||0)+1);const b={};BST.forEach(s=>b[s]={n:0,i:0,cs:0,sel:0});IR.bpb.forEach(x=>{const o=b[x.st];o.n++;o.i+=x.inflow;o.cs+=x.cs;o.sel+=x.sel;});
+  const sk=IR.out.filter(x=>x.skip).length;
+  const sm=[['Status baris inflow','Jumlah baris']].concat(IST.filter(s=>c[s]).map(s=>[s,c[s]]),[['TOTAL',IR.rows.length],[],['Status per BPB','Jumlah BPB','Total Inflow','Total CS','Total Selisih']],BST.map(s=>[s,b[s].n,b[s].i,b[s].cs,b[s].sel]),
+    [[],['Export Inflow (baris)',IR.rows.filter(x=>x.imp).length],['Export Outflow (baris)',IR.out.length-sk],['Outflow tidak diexport (lihat sheet OUTFLOW TIDAK DIEXPORT)',sk],[],['Sumber jurnal CS',IR.src.j],['Sumber laporan pembelian',IR.src.k]]);
+  const w0=XLSX.utils.aoa_to_sheet(sm);fmtCols(w0,['C','D','E'],sm.length);w0['!cols']=[34,14,20,20,18].map(w=>({wch:w}));
+  XLSX.utils.book_append_sheet(out,gayaWs(w0,0),'RINGKASAN');
+  // cek inflow
+  const H1=['Status','Gudang','Storage','Tanggal','Item no','Nama barang','Supplier','Qty','Price inflow','Total inflow','Price (dari CS)','No BPB','Kategori laporan','GL (jurnal awal)','Pilihan akun CS','Catatan akun','Keterangan','BPB ketemu via','Text inflow','Masuk Export Inflow','Alasan'];
+  const r1=IR.rows.map(x=>[x.st,x.gd,x.sto,x.tgl,x.item,x.nama,x.supp,x.qty,x.price,x.total,x.priceCS,x.bpb,x.lapKat,x.gl,x.pilihan.join(' / '),x.flags.join('; '),x.ket,x.via,x.text,x.imp?'Ya':'Tidak',x.why]);
+  const w1=XLSX.utils.aoa_to_sheet([H1,...r1]);fmtCols(w1,['I','J','K'],r1.length);r1.forEach((r,i)=>{w1['N'+(i+2)]={t:'s',v:String(r[13]??'')};});
+  w1['!cols']=[18,7,8,10,17,34,28,8,13,14,13,11,14,12,14,28,46,14,24,9,36].map(w=>({wch:w}));w1['!autofilter']={ref:`A1:U${r1.length+1}`};
+  XLSX.utils.book_append_sheet(out,gayaWs(w1,0),'CEK INFLOW');
+  // cek BPB
+  const H2=['No BPB','Tanggal','Supplier','Gudang','Akun CS','Baris inflow','Baris laporan','Inflow','CS','Selisih','Status','Keterangan','Check','Update'];
+  const r2=IR.bpb.map(x=>[x.bpb,x.tgl,x.supp,x.gd,x.akun,x.n,x.nLap,x.inflow,x.cs,x.sel,x.st,x.ket,'','']);
+  const w2=XLSX.utils.aoa_to_sheet([H2,...r2]);fmtCols(w2,['H','I','J'],r2.length);r2.forEach((r,i)=>{w2['J'+(i+2)]={t:'n',v:r[9],f:`H${i+2}-I${i+2}`,z:'#,##0.00'};});
+  w2['!cols']=[11,10,28,7,12,9,9,15,15,14,18,46,9,11].map(w=>({wch:w}));w2['!autofilter']={ref:`A1:N${r2.length+1}`};
+  XLSX.utils.book_append_sheet(out,gayaWs(w2,0),'CEK BPB');
+  if(IR.noInf.length){
+    const H4=['Kategori','Sumber File','No BPB','Tanggal','Supplier','Ref','Name','Qty','Unit','Unit price','VAT','Price','Kurs','Price Gross','Your order no'];
+    const w4=XLSX.utils.aoa_to_sheet([H4,...IR.noInf]);fmtCols(w4,['J','K','L','N'],IR.noInf.length);w4['!cols']=[14,30,11,10,28,12,34,8,6,13,12,14,7,14,12].map(w=>({wch:w}));
+    XLSX.utils.book_append_sheet(out,gayaWs(w4,0),'LAPORAN TANPA INFLOW');
+  }
+  {const sk=IR.out.filter(x=>x.skip);if(sk.length){const H=['Tanggal','Gudang','Nama barang','Qty','Text','Cost Center','Alasan tidak diexport'];
+    const w=XLSX.utils.aoa_to_sheet([H,...sk.map(x=>[x.tgl,x.gd,x.nama,x.qty,x.text,x.cc,x.skip])]);w['!cols']=[10,7,40,8,24,12,60].map(c=>({wch:c}));w['!autofilter']={ref:`A1:G${sk.length+1}`};
+    XLSX.utils.book_append_sheet(out,gayaWs(w,0),'OUTFLOW TIDAK DIEXPORT');}}
+  XLSX.utils.book_append_sheet(out,shExpIn(),'Export Inflow');
+  XLSX.utils.book_append_sheet(out,shExpOut(),'Export Outflow');
+  XLSX.writeFile(out,`CEK_INFLOW_GUDANG_${per()}.xlsx`);
+}
+const per=()=>IR.rows[0]?IR.rows[0].tgl.slice(3).replace('.','-'):'CS';
+// file satu sheet untuk langsung di-import (web gudang membaca sheet pertama)
+function dlOne(sh,name,file){if(!IR)return;const o=XLSX.utils.book_new();XLSX.utils.book_append_sheet(o,sh(),name);XLSX.writeFile(o,file+'_'+per()+'.xlsx');}
+function dz(dropId,fileId,arr,fn,listId){const z=$(dropId);
+  z.onclick=()=>$(fileId).click();z.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$(fileId).click();}};
+  z.ondragover=e=>{e.preventDefault();z.classList.add('on');};z.ondragleave=()=>z.classList.remove('on');
+  z.ondrop=e=>{e.preventDefault();z.classList.remove('on');if(e.dataTransfer.files.length)addTo(arr(),[...e.dataTransfer.files],fn);};
+  $(fileId).onchange=e=>{if(e.target.files.length)addTo(arr(),[...e.target.files],fn);e.target.value='';};
+  $(listId).onclick=e=>{const b=e.target.closest('button[data-i]');if(b){arr().splice(+b.dataset.i,1);over={};iRun();}};}
+dz('ij-drop','ij-file',()=>jFiles,rdJurnal,'ij-list');
+dz('i-drop','i-file',()=>iFiles,rdInflow,'i-list');
+dz('il-drop','il-file',()=>lFiles,rdLap,'il-list');
+dz('im-drop','im-file',()=>mFiles,rdMaster,'im-list');
+$('i-tab').addEventListener('change',e=>{const s=e.target.closest('select[data-gl]');if(!s)return;if(s.value)over[s.dataset.gl]=s.value;else delete over[s.dataset.gl];iRun();});
+$('i-filter').onchange=iRun;
+$('i-clr').onclick=()=>{iFiles.length=0;jFiles.length=0;lFiles.length=0;mFiles.length=0;over={};$('i-msg').textContent='';iRun();};
+$('i-dl').onclick=iDownload;
+$('i-dlin').onclick=()=>dlOne(shExpIn,'Export Inflow','IMPORT_INPUT_BARANG');
+$('i-dlout').onclick=()=>dlOne(shExpOut,'Export Outflow','IMPORT_OUTPUT_BARANG');
+
 // tab
-const TABS=['jurnal','kedatangan','rekon'];
+const TABS=['jurnal','kedatangan','rekon','inflow'];
 function tab(){const h=location.hash.slice(1);const t=TABS.includes(h)?h:'jurnal';
   TABS.forEach(x=>{$('sec-'+x).hidden=x!==t;$('t-'+x).classList.toggle('on',x===t);});
-  if(t==='rekon')rRun();}
+  if(t==='rekon'&&window.rRun)window.rRun();if(t==='inflow')iRun();}
 window.addEventListener('hashchange',tab);tab();
 }
 </script>
